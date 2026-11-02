@@ -1,0 +1,19 @@
+{
+  "run_id": "20261102T131938Z_c103f3c5",
+  "started_at_utc": "2026-11-02T13:19:38.257134+00:00",
+  "finished_at_utc": "2026-11-02T13:19:43.298590+00:00",
+  "base_url": "<LAB_TARGET>",
+  "target_requests": 10,
+  "target_benign_requests": 0,
+  "target_attack_requests": 10,
+  "requests_attempted": 10,
+  "requests_with_http_response": 10,
+  "requests_with_error": 0,
+  "delay_seconds": 0.5,
+  "timeout_seconds": 5.0,
+  "http_method": "GET",
+  "persistent_session": true,
+  "redirects_enabled": false,
+  "scenario_file": "lab/generator/validation_scenarios.csv",
+  "status": "completed"
+}
