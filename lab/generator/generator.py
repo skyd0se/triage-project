@@ -7,14 +7,45 @@ import os
 from datetime import datetime, timezone
 import scenarios as sc
 
+# --- CHANGELOG (v2) ---
+# Root cause ditemukan: run_scan() dan run_bruteforce() sebelumnya memanggil
+# log_event() SATU KALI di akhir loop (setelah semua request/percobaan
+# selesai), bukan per-aksi. Akibatnya timestamp ground truth yang tercatat
+# adalah waktu SELESAI batch (bisa sampai ~9 detik setelah request pertama
+# untuk run_scan, karena hingga 18 path x sleep maks 0.5s), sementara alert
+# Wazuh untuk tiap request individual muncul jauh lebih awal, tersebar di
+# sepanjang durasi batch. Ini membuat pencocokan waktu alert<->ground truth
+# salah secara sistematis untuk kedua kategori ini.
+#
+# Fix: log_event() sekarang menerima parameter opsional `ts` (ISO timestamp
+# yang sudah ditangkap sebelumnya). run_scan() dan run_bruteforce() menangkap
+# timestamp tepat SEBELUM tiap request/percobaan dikirim, dan menulis satu
+# baris ground truth per aksi -- bukan satu baris per batch. Ini tidak
+# bergantung pada IIS atau Wazuh sama sekali (sumbernya jam Python sendiri),
+# jadi tidak terkena masalah resolusi 1-detik IIS W3C log maupun delay
+# polling logcollector.
+#
+# run_benign_404(), run_user_creation(), run_app_error() TIDAK diubah --
+# masing-masing sudah selalu satu aksi per log_event(), jadi tidak kena bug
+# struktural ini.
+
 session = winrm.Session(f'http://{sc.TARGET_WIN}:5985/wsman',
                          auth=(sc.WINRM_USER, sc.WINRM_PASS),
                          transport='ntlm')
 
 LOG_FILE = "ground_truth.csv"
 
-def log_event(category, label, mitre, detail):
-    ts = datetime.now(timezone.utc).isoformat()
+def log_event(category, label, mitre, detail, ts=None):
+    """
+    ts: ISO timestamp (string) yang sudah ditangkap sebelumnya oleh caller,
+    diambil sedekat mungkin dengan momen aksi nyata terjadi. Kalau None
+    (perilaku lama), timestamp diambil saat fungsi ini dipanggil -- cocok
+    untuk skenario satu-aksi seperti run_benign_404/run_user_creation/
+    run_app_error yang memang memanggil log_event() segera setelah aksinya
+    selesai.
+    """
+    if ts is None:
+        ts = datetime.now(timezone.utc).isoformat()
     exists = os.path.isfile(LOG_FILE)
     with open(LOG_FILE, "a", newline="") as f:
         writer = csv.writer(f)
@@ -28,23 +59,36 @@ def run_scan():
     target = f"http://{sc.TARGET_WIN}"
     headers = {"User-Agent": batch["user_agent"]}
     for path in batch["paths"]:
+        # Tangkap timestamp TEPAT SEBELUM request dikirim -- ini representasi
+        # paling akurat dari "kapan aksi ini sungguhan terjadi", independen
+        # dari IIS/Wazuh.
+        ts = datetime.now(timezone.utc).isoformat()
         try:
             requests.get(target + path, headers=headers, timeout=3)
         except Exception:
             pass
+        log_event(
+            "web_attack", "attack", "T1595",
+            f"scan path={path}, UA={batch['user_agent']}, batch_size={len(batch['paths'])}",
+            ts=ts,
+        )
         time.sleep(random.uniform(0.1, 0.5))
-    log_event("web_attack", "attack", "T1595", f"scan {len(batch['paths'])} paths, UA={batch['user_agent']}")
 
 def run_bruteforce():
     batch = sc.gen_bruteforce_batch()
     import subprocess
     for pw in batch["passwords"]:
+        ts = datetime.now(timezone.utc).isoformat()
         subprocess.run(
             ["smbclient", "-L", f"//{sc.TARGET_WIN}", "-U", f"{batch['target_user']}%{pw}"],
             capture_output=True, timeout=5
         )
+        log_event(
+            "bruteforce", "attack", "T1110",
+            f"user={batch['target_user']}, password_attempt, batch_size={len(batch['passwords'])}",
+            ts=ts,
+        )
         time.sleep(random.uniform(0.5, 1.5))
-    log_event("bruteforce", "attack", "T1110", f"user={batch['target_user']}, attempts={len(batch['passwords'])}")
 
 def run_user_creation():
     batch = sc.gen_user_creation()
@@ -95,4 +139,4 @@ def run_random_batch(total_runs=50, delay_range=(5, 20)):
         time.sleep(random.uniform(*delay_range))
 
 if __name__ == "__main__":
-    run_random_batch(total_runs=10, delay_range=(5, 15)) # variable total_runs is interchangable
+    run_random_batch(total_runs=150, delay_range=(5, 15)) # variable total_runs is interchangable

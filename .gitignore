@@ -1,49 +1,55 @@
 # Python
-
-**pycache**/
+__pycache__/
 *.py[cod]
 *.egg-info/
 dist/
 build/
 
 # Virtual environments
-
 .venv/
 venv/
 env/
+lab/generator/venv/
 
 # Environment variables and secrets
-
 .env
 .env.*
 !.env.example
 
 # Testing and coverage
-
 .pytest_cache/
 .coverage
 htmlcov/
 
 # Type checking and linting
-
 .mypy_cache/
 .ruff_cache/
 .pyright/
 
 # IDEs and editors
-
 .idea/
 .vscode/
 
 # OS files
-
 .DS_Store
 Thumbs.db
 
-# Logs
-
+# Logs and temporary files
 *.log
+buffer.txt
 
-data/*.json
-venv/
-lab/generator/venv/
+# Temporary root artifacts
+/0
+/np
+/pd
+
+# Raw JSON data
+/data/*.json
+
+# Research data: deny by default
+/data/*
+
+# Explicitly allowed research artifacts
+!/data/validation_sanitized/
+!/data/clustering_results/
+!/data/feature_names.txt
