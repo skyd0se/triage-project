@@ -10,6 +10,7 @@ build/
 venv/
 env/
 lab/generator/venv/
+.venv-research/
 
 # Environment variables and secrets
 .env
@@ -37,6 +38,7 @@ Thumbs.db
 # Logs and temporary files
 *.log
 buffer.txt
+.buffer.txt
 
 # Temporary root artifacts
 /0

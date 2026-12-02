@@ -6,10 +6,11 @@ from typing import Any
 from app.decision_engine import evaluate_alert
 from app.normalization import normalize_alert, validate_input
 from app.scope import detect_scope
+from app.similarity import retrieve_similar_alerts
 
 
 def analyze_alert(alert: Any) -> dict[str, Any]:
-    """Validate, normalize, scope-check, and evaluate one Wazuh alert."""
+    """Validate, normalize, scope-check, evaluate, and retrieve context."""
 
     errors = validate_input(alert)
 
@@ -31,9 +32,10 @@ def analyze_alert(alert: Any) -> dict[str, Any]:
             "normalized": normalized,
         }
 
+    # The decision engine is evaluated independently of similarity.
     decision = evaluate_alert(normalized)
 
-    return {
+    result = {
         "processing_status": decision["processing_status"],
         "alert_id": normalized["alert_id"],
         "scope": scope,
@@ -46,6 +48,26 @@ def analyze_alert(alert: Any) -> dict[str, Any]:
         "limitations": decision["limitations"],
         "requires_analyst_review": decision["requires_analyst_review"],
     }
+
+    # Similarity is best-effort and cannot modify the triage decision.
+    try:
+        similar_alerts = retrieve_similar_alerts(normalized)
+
+        result.update({
+            "similarity_status": "success",
+            "similar_alerts": similar_alerts,
+            "similarity_error": None,
+        })
+    except Exception as exc:
+        result.update({
+            "similarity_status": "unavailable",
+            "similar_alerts": [],
+            "similarity_error": (
+                f"Similarity retrieval failed ({type(exc).__name__})."
+            ),
+        })
+
+    return result
 
 
 def analyze_batch(alerts: list[Any]) -> list[dict[str, Any]]:

@@ -5,6 +5,8 @@ tfidf__account disabled
 tfidf__account enabled
 tfidf__application
 tfidf__application error
+tfidf__audit
+tfidf__audit failure
 tfidf__bad
 tfidf__bad password
 tfidf__changed
@@ -12,6 +14,8 @@ tfidf__code
 tfidf__codes
 tfidf__codes from
 tfidf__created
+tfidf__critical
+tfidf__critical notification
 tfidf__deleted
 tfidf__disabled
 tfidf__disabled or
@@ -24,33 +28,67 @@ tfidf__error code
 tfidf__error codes
 tfidf__error event
 tfidf__event
+tfidf__event registered
 tfidf__failure
+tfidf__failure event
 tfidf__failure unknown
 tfidf__failures
 tfidf__from
+tfidf__from non
 tfidf__from same
 tfidf__group
 tfidf__group changed
+tfidf__handle
+tfidf__handle critical
+tfidf__handle notification
 tfidf__ip
 tfidf__logon
+tfidf__logon event
 tfidf__logon failure
 tfidf__logon failures
+tfidf__logon success
 tfidf__multiple
 tfidf__multiple web
 tfidf__multiple windows
+tfidf__new
+tfidf__new windows
+tfidf__non
+tfidf__non standard
+tfidf__notification
+tfidf__notification event
 tfidf__or
 tfidf__or bad
 tfidf__or created
 tfidf__or deleted
 tfidf__password
+tfidf__registered
+tfidf__registered from
 tfidf__same
 tfidf__same source
 tfidf__server
 tfidf__server error
+tfidf__service
+tfidf__service account
+tfidf__service created
+tfidf__service logon
+tfidf__service startup
+tfidf__sessionenv
+tfidf__sessionenv was
 tfidf__source
 tfidf__source ip
+tfidf__standard
+tfidf__standard service
+tfidf__startup
+tfidf__startup type
+tfidf__success
 tfidf__suspicious
 tfidf__suspicious url
+tfidf__to
+tfidf__to handle
+tfidf__type
+tfidf__type was
+tfidf__unavailable
+tfidf__unavailable to
 tfidf__unknown
 tfidf__unknown user
 tfidf__url
@@ -60,25 +98,41 @@ tfidf__user account
 tfidf__user or
 tfidf__users
 tfidf__users group
+tfidf__was
+tfidf__was changed
+tfidf__was unavailable
 tfidf__web
 tfidf__web server
 tfidf__windows
 tfidf__windows application
+tfidf__windows audit
 tfidf__windows logon
+tfidf__windows service
+tfidf__windows workstation
+tfidf__workstation
+tfidf__workstation logon
 rule_id_31101
 rule_id_31151
 rule_id_31516
+rule_id_60104
 rule_id_60109
 rule_id_60110
 rule_id_60111
+rule_id_60118
 rule_id_60122
 rule_id_60160
 rule_id_60170
 rule_id_60204
 rule_id_60602
+rule_id_60775
+rule_id_60776
+rule_id_61104
+rule_id_61138
+rule_id_67024
 win_event_id_1000.0
 win_event_id_1001.0
 win_event_id_1026.0
+win_event_id_4624.0
 win_event_id_4625.0
 win_event_id_4720.0
 win_event_id_4722.0
@@ -88,16 +142,23 @@ win_event_id_4729.0
 win_event_id_4732.0
 win_event_id_4733.0
 win_event_id_4738.0
+win_event_id_5038.0
+win_event_id_6000.0
+win_event_id_6003.0
+win_event_id_7040.0
+win_event_id_7045.0
 win_event_id___missing__
 decoder_web-accesslog-iis-default
 decoder_windows_eventchannel
 http_status_404.0
 http_status___missing__
 mitre__T1055
+mitre__T1078
 mitre__T1098
 mitre__T1110
 mitre__T1484
 mitre__T1531
+mitre__T1543.003
 mitre__T1595.002
 rule_level
 firedtimes
